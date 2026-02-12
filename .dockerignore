@@ -1,0 +1,62 @@
+# Dependencies
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build output
+dist
+build
+
+# Generated files (will be regenerated in container)
+generated/
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Environment files (use docker-compose environment instead)
+.env
+.env.*
+!.env.example
+
+# Docker files
+Dockerfile
+dockerfile
+docker-compose*.yaml
+docker-compose*.yml
+.dockerignore
+
+# Test files
+*.test.ts
+*.spec.ts
+__tests__
+coverage
+.nyc_output
+
+# Documentation
+*.md
+!README.md
+docs
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Temporary files
+tmp
+temp
+.tmp
+.temp
+
+# Prisma migrations lock (kept in repo but not needed in container build)
+# prisma/migrations/migration_lock.toml

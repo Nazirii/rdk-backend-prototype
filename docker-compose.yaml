@@ -1,0 +1,47 @@
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: rdk_2026_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-rdk_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-rdk_password}
+      POSTGRES_DB: ${DB_NAME:-rdk_2026}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-rdk_user} -d ${DB_NAME:-rdk_2026}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Express Application
+  app:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: rdk_2026_app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3000}
+      DATABASE_URL: postgresql://${DB_USER:-rdk_user}:${DB_PASSWORD:-rdk_password}@db:5432/${DB_NAME:-rdk_2026}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Mount for development hot-reload (optional, comment out for production)
+      # - ./src:/app/src
+      # - ./lib:/app/lib
+      - app_logs:/app/logs
+
+volumes:
+  postgres_data:
+    driver: local
+  app_logs:
+    driver: local

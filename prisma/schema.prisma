@@ -1,0 +1,230 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id        String   @id
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// 2. Articles
+model Article {
+  id          String        @id
+  title       String
+  slug        String        @unique
+  content     String        @db.Text
+  excerpt     String?
+  thumbnail   String?
+  category    String
+  week        Int
+  status      ArticleStatus @default(draft)
+  authorName  String        @map("author_name")
+  publishedAt DateTime?     @map("published_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@map("articles")
+}
+
+enum ArticleStatus {
+  draft
+  published
+  archived
+}
+
+// 3. Galleries
+model Gallery {
+  id        String   @id
+  title     String
+  caption   String?
+  image     String
+  thumbnail String?
+  category  String
+  takenAt   DateTime? @map("taken_at")
+  week      Int
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("galleries")
+}
+
+// 4. Testimonials
+model Testimonial {
+  id        String   @id
+  name      String
+  title     String
+  photo     String?
+  quote     String   @db.Text
+  order     Int
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("testimonials")
+}
+
+// 5. Events
+model Event {
+  id                String      @id
+  title             String
+  type              EventType
+  typeLabel         String      @map("type_label")
+  speakerName       String?     @map("speaker_name")
+  speakerRole       String?     @map("speaker_role")
+  speakerPhoto      String?     @map("speaker_photo")
+  scheduleDate      DateTime    @map("schedule_date") @db.Date
+  scheduleDayName   String?     @map("schedule_day_name")
+  scheduleStartTime String      @map("schedule_start_time") // HH:mm
+  scheduleEndTime   String      @map("schedule_end_time")   // HH:mm
+  locationName      String?     @map("location_name")
+  locationAddress   String?     @map("location_address")
+  locationMapUrl    String?     @map("location_map_url")
+  poster            String?
+  description       String?     @db.Text
+  status            EventStatus @default(upcoming)
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  @@map("events")
+}
+
+enum EventType {
+  mimbar_subuh
+  samudra
+  rpl
+}
+
+enum EventStatus {
+  upcoming
+  ongoing
+  completed
+  cancelled
+}
+
+// 6. Meals
+model Meal {
+  id                    String     @id
+  type                  MealType
+  typeLabel             String     @map("type_label")
+  date                  DateTime   @db.Date
+  dayName               String?    @map("day_name")
+  week                  Int
+  totalPortions         Int        @map("total_portions")
+  distributionLocation  String?    @map("distribution_location")
+  distributionStartTime String?    @map("distribution_start_time") // HH:mm
+  distributionEndTime   String?    @map("distribution_end_time")   // HH:mm
+  status                MealStatus @default(scheduled)
+  notes                 String?    @db.Text
+  createdAt             DateTime   @default(now()) @map("created_at")
+  updatedAt             DateTime   @updatedAt @map("updated_at")
+
+  menus MealMenu[]
+
+  @@map("meals")
+}
+
+enum MealType {
+  takjil
+  sahur
+}
+
+enum MealStatus {
+  scheduled
+  distributed
+  cancelled
+}
+
+// 7. Meal Menus
+model MealMenu {
+  id          Int          @id @default(autoincrement())
+  mealId      String       @map("meal_id")
+  name        String
+  type        MenuType
+  description String?
+
+  meal Meal @relation(fields: [mealId], references: [id])
+
+  @@map("meal_menus")
+}
+
+enum MenuType {
+  makanan
+  minuman
+  kudapan
+}
+
+// 8. Banks
+model Bank {
+  id            String  @id
+  bankName      String  @map("bank_name")
+  accountNumber String  @map("account_number")
+  accountName   String  @map("account_name")
+  logo          String?
+  isActive      Boolean @default(true) @map("is_active")
+
+  @@map("banks")
+}
+
+// 9. Contact Persons
+model ContactPerson {
+  id    String @id
+  role  String
+  name  String
+  phone String
+
+  @@map("contact_persons")
+}
+
+// 10. Landing Configs
+model LandingConfig {
+  id                  Int      @id @default(autoincrement())
+  heroTitle           String?  @map("hero_title")
+  heroSubtitle        String?  @map("hero_subtitle")
+  heroBannerImage     String?  @map("hero_banner_image")
+  heroCtaLabel        String?  @map("hero_cta_label")
+  heroCtaUrl          String?  @map("hero_cta_url")
+  countdownLabel      String?  @map("countdown_label")
+  countdownTargetDate DateTime? @map("countdown_target_date") @db.Date
+  aboutTitle          String?  @map("about_title")
+  aboutDescription    String?  @map("about_description") @db.Text
+  aboutUrlMv          String?  @map("about_url_mv")
+  showPrayerTimes     Boolean  @default(true) @map("show_prayer_times")
+  showArticles        Boolean  @default(true) @map("show_articles")
+  showGallery         Boolean  @default(true) @map("show_gallery")
+  showTestimonials    Boolean  @default(true) @map("show_testimonials")
+  showDonations       Boolean  @default(true) @map("show_donations")
+
+  @@map("landing_configs")
+}
+
+// 11. Drop Points
+model DropPoint {
+  id            Int    @id @default(autoincrement())
+  name          String
+  address       String
+  latitude      Float
+  longitude     Float
+  googleMapsUrl String? @map("google_maps_url")
+
+  @@map("drop_points")
+}
+
+
