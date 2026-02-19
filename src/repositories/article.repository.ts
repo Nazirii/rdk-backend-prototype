@@ -104,7 +104,7 @@ export class ArticleRepository {
         updateData.publishedAt = new Date();
       }
     }
-
+      
     return prisma.article.update({
       where: { id },
       data: updateData as any,

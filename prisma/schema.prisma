@@ -157,10 +157,11 @@ model MealMenu {
   id          Int          @id @default(autoincrement())
   mealId      String       @map("meal_id")
   name        String
-  type        MenuType
+  quantity    Int          @default(0)
+  type        MenuType?
   description String?
 
-  meal Meal @relation(fields: [mealId], references: [id])
+  meal Meal @relation(fields: [mealId], references: [id], onDelete: Cascade)
 
   @@map("meal_menus")
 }
@@ -211,6 +212,12 @@ model LandingConfig {
   showGallery         Boolean  @default(true) @map("show_gallery")
   showTestimonials    Boolean  @default(true) @map("show_testimonials")
   showDonations       Boolean  @default(true) @map("show_donations")
+  // Donation config
+  qrisLabel            String?  @map("qris_label")
+  qrisImage            String?  @map("qris_image")
+  qrisDescription      String?  @map("qris_description")
+  donationNeededItems  String[] @map("donation_needed_items")
+  donationInstructions String[] @map("donation_instructions")
 
   @@map("landing_configs")
 }

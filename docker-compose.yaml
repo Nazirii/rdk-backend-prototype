@@ -29,6 +29,7 @@ services:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: ${PORT:-3000}
       DATABASE_URL: postgresql://${DB_USER:-rdk_user}:${DB_PASSWORD:-rdk_password}@db:5432/${DB_NAME:-rdk_2026}
+      CHOKIDAR_USEPOLLING: "true"
     ports:
       - "${APP_PORT:-3000}:3000"
     depends_on:
@@ -36,9 +37,12 @@ services:
         condition: service_healthy
     volumes:
       # Mount for development hot-reload (optional, comment out for production)
-      # - ./src:/app/src
-      # - ./lib:/app/lib
+      - ./src:/app/src
+      - ./lib:/app/lib
       - app_logs:/app/logs
+      - /app/node_modules
+    # Hot reload: override CMD to use tsx watch with polling (needed for Windows Docker)
+    command: sh -c "npx prisma migrate deploy && npx tsx watch src/server.ts"
 
 volumes:
   postgres_data:

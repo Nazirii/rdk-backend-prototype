@@ -8,3 +8,19 @@ export const generateId = (prefix: string = ""): string => {
 export const formatDateOnly = (date: Date): string => {
   return date.toISOString().split("T")[0];
 };
+
+export const getDayName = (date: Date): string => {
+  const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  return days[date.getDay()];
+};
+
+export const eventTypeLabels: Record<string, string> = {
+  mimbar_subuh: "Mimbar Subuh",
+  samudra: "Samudra",
+  rpl: "RPL",
+};
+
+export const mealTypeLabels: Record<string, string> = {
+  takjil: "Takjil (Buka Puasa)",
+  sahur: "Sahur",
+};
